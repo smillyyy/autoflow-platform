@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import jwt
 import pytest
 
@@ -42,13 +44,14 @@ def test_access_token_has_strict_claims():
 
 def test_access_token_rejects_wrong_type():
     settings = get_settings()
+    now = datetime.now(UTC)
     token = jwt.encode(
         {
             "sub": "user-123",
             "iss": settings.jwt_issuer,
             "aud": settings.jwt_audience,
-            "iat": 1_900_000_000,
-            "exp": 1_900_000_600,
+            "iat": now,
+            "exp": now + timedelta(minutes=10),
             "typ": "refresh",
         },
         settings.jwt_secret_key.get_secret_value(),

@@ -38,7 +38,8 @@ These are reference identities, not proof that their legacy pipelines are alread
 
 | Document | Purpose |
 |---|---|
-| [Project Overview](docs/project/PROJECT_OVERVIEW.md) | Product vision and principles |\n| [Implementation Status](docs/project/IMPLEMENTATION_STATUS.md) | Evidence-based implemented/pending feature register |
+| [Project Overview](docs/project/PROJECT_OVERVIEW.md) | Product vision and principles |
+| [Implementation Status](docs/project/IMPLEMENTATION_STATUS.md) | Evidence-based implemented/pending feature register |
 | [Product Requirements](docs/project/PRODUCT_REQUIREMENTS.md) | Functional and non-functional requirements |
 | [Development Roadmap](docs/project/ROADMAP.md) | Phases, dependencies and acceptance gates |
 | [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Platform components and technical boundaries |
