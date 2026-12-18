@@ -61,7 +61,7 @@ Completion criteria:
 
 ### Phase 1 — Backend Core and Identity
 
-**Status:** Planned
+**Status:** In Progress
 
 Objectives:
 - Build the core backend application.
@@ -134,17 +134,19 @@ Completion criteria:
 - Generated artifacts are traceable to their production jobs.
 - Workflow tests cover successful and failed executions.
 
-### Phase 4 — Background Workers and Job Orchestration
+### Phase 4 — Background Workers, Scheduling, and Notifications
 
 **Status:** Planned
 
 Objectives:
 - Move heavy production work outside ordinary API requests.
-- Provide reliable job execution and recovery.
+- Provide reliable job execution, autonomous scheduled triggers, and progress notifications.
 
 Deliverables:
 - Job queue integration.
 - Worker registration and lifecycle.
+- Cron, interval, and webhook trigger engine (including zero-touch mode).
+- Email (SMTP/API) and webhook progress/failure/completion notifications.
 - Job states and progress reporting.
 - Retry and timeout policies.
 - Idempotency and duplicate prevention.
@@ -176,6 +178,7 @@ Deliverables:
 - Automatic fallback and graceful degradation.
 - Local execution agent foundations.
 - Cloud execution adapters.
+- Secure remote-worker access options (e.g., Tailscale / private mesh support).
 - Explicit user permissions and cost controls.
 
 Completion criteria:
@@ -225,6 +228,7 @@ Deliverables:
 - Production job monitoring.
 - Hardware profile and execution settings.
 - Usage and subscription interfaces.
+- Embedded In-GUI AI Copilot / Assistant for workflow help and job diagnostics.
 - Desktop application foundation.
 - Secure communication between desktop and backend.
 - Desktop update and recovery strategy.
