@@ -54,7 +54,9 @@ def create_brand(
         db.flush()
     except IntegrityError as exc:
         db.rollback()
-        raise ChannelConflictError("Brand slug already exists in this workspace.") from exc
+        raise ChannelConflictError(
+            "Brand slug already exists in this workspace."
+        ) from exc
 
     record_audit_log(
         db,

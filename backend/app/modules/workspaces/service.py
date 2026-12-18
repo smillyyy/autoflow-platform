@@ -255,9 +255,7 @@ def accept_invitation(
         raise InvalidInvitationError("Invalid or already used invitation token.")
 
     invitation = db.scalar(
-        select(WorkspaceInvitation).where(
-            WorkspaceInvitation.token_hash == token_hash
-        )
+        select(WorkspaceInvitation).where(WorkspaceInvitation.token_hash == token_hash)
     )
     if (
         invitation is None
@@ -320,15 +318,11 @@ def update_member_role(
         raise WorkspaceNotFoundError("Workspace member not found.")
 
     if (
-        target.role == WorkspaceRole.OWNER.value
-        or new_role == WorkspaceRole.OWNER
+        target.role == WorkspaceRole.OWNER.value or new_role == WorkspaceRole.OWNER
     ) and actor_membership.role != WorkspaceRole.OWNER.value:
         raise WorkspacePermissionError("Only workspace owners can modify owner roles.")
 
-    if (
-        target.role == WorkspaceRole.OWNER.value
-        and new_role != WorkspaceRole.OWNER
-    ):
+    if target.role == WorkspaceRole.OWNER.value and new_role != WorkspaceRole.OWNER:
         owner_count = db.scalar(
             select(func.count(WorkspaceMembership.id)).where(
                 WorkspaceMembership.workspace_id == workspace_id,

@@ -242,9 +242,7 @@ def upgrade() -> None:
             ondelete="CASCADE",
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_channel_profile_versions")),
-        sa.UniqueConstraint(
-            "channel_id", "version", name="uq_profile_channel_version"
-        ),
+        sa.UniqueConstraint("channel_id", "version", name="uq_profile_channel_version"),
         sa.UniqueConstraint("workspace_id", "id", name="uq_profile_ws_id"),
     )
     op.create_index(

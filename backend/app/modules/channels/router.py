@@ -130,9 +130,7 @@ def read_workspace_channel(
 ) -> ChannelResponse:
     """Fetch a single workspace-scoped channel."""
     try:
-        channel = get_channel(
-            db, workspace_id=ctx.workspace.id, channel_id=channel_id
-        )
+        channel = get_channel(db, workspace_id=ctx.workspace.id, channel_id=channel_id)
     except ChannelResourceNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
@@ -297,9 +295,7 @@ def read_project(
 ) -> ProjectResponse:
     """Fetch a single workspace project with its pinned profile snapshot."""
     try:
-        project = get_project(
-            db, workspace_id=ctx.workspace.id, project_id=project_id
-        )
+        project = get_project(db, workspace_id=ctx.workspace.id, project_id=project_id)
     except ChannelResourceNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)

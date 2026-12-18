@@ -52,9 +52,7 @@ class VisualSection(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     aspect_ratio: Literal["16:9", "9:16", "1:1"] = "16:9"
-    resolution: Literal["1280x720", "1920x1080", "1080x1920", "1080x1080"] = (
-        "1920x1080"
-    )
+    resolution: Literal["1280x720", "1920x1080", "1080x1920", "1080x1080"] = "1920x1080"
     fps: int = Field(default=30, ge=24, le=60)
     primary_color: str = Field(default="#111827", max_length=20)
     accent_color: str = Field(default="#3B82F6", max_length=20)

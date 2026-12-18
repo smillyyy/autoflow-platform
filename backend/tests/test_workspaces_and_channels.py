@@ -118,7 +118,10 @@ def test_workspace_isolation_and_rbac(api_ctx):
     ws_b_id = ws_b.json()["id"]
 
     # Bob cannot see or touch Alice's workspace
-    assert client.get(f"/api/v1/workspaces/{ws_a_id}", headers=bob_headers).status_code == 404
+    assert (
+        client.get(f"/api/v1/workspaces/{ws_a_id}", headers=bob_headers).status_code
+        == 404
+    )
     assert (
         client.get(
             f"/api/v1/workspaces/{ws_a_id}/channels", headers=bob_headers
@@ -269,7 +272,11 @@ def test_independent_channel_profiles_inheritance_versioning_and_rollback(api_ct
             "niche": "roblox_storytelling",
             "brand_id": brand["id"],
             "initial_profile": {
-                "visual": {"aspect_ratio": "9:16", "resolution": "1080x1920", "fps": 60},
+                "visual": {
+                    "aspect_ratio": "9:16",
+                    "resolution": "1080x1920",
+                    "fps": 60,
+                },
                 "production": {"renderer": "blender", "scene_style": "roblox_3d"},
             },
         },
@@ -286,7 +293,11 @@ def test_independent_channel_profiles_inheritance_versioning_and_rollback(api_ct
             "slug": "hidden-history",
             "niche": "history_documentary",
             "initial_profile": {
-                "visual": {"aspect_ratio": "16:9", "resolution": "1920x1080", "fps": 24},
+                "visual": {
+                    "aspect_ratio": "16:9",
+                    "resolution": "1920x1080",
+                    "fps": 24,
+                },
                 "production": {"renderer": "ffmpeg", "scene_style": "archival_maps"},
                 "editorial": {"target_duration_seconds": 600},
             },
@@ -345,7 +356,11 @@ def test_independent_channel_profiles_inheritance_versioning_and_rollback(api_ct
             "change_summary": "Switch to Remotion composition",
             "activate": True,
             "profile": {
-                "visual": {"aspect_ratio": "9:16", "resolution": "1080x1920", "fps": 30},
+                "visual": {
+                    "aspect_ratio": "9:16",
+                    "resolution": "1080x1920",
+                    "fps": 30,
+                },
                 "production": {"renderer": "remotion", "scene_style": "roblox_ui"},
             },
         },
