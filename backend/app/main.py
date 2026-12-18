@@ -3,7 +3,9 @@ from typing import Annotated
 from fastapi import Depends, FastAPI
 
 from app.core.config import Settings, get_settings
+from app.modules.channels.router import router as channels_router
 from app.modules.identity.router import router as auth_router
+from app.modules.workspaces.router import router as workspaces_router
 
 settings = get_settings()
 
@@ -14,6 +16,8 @@ app = FastAPI(
 )
 
 app.include_router(auth_router, prefix=settings.api_v1_prefix)
+app.include_router(workspaces_router, prefix=settings.api_v1_prefix)
+app.include_router(channels_router, prefix=settings.api_v1_prefix)
 
 
 @app.get("/healthz")

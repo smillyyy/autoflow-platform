@@ -43,6 +43,10 @@ return {1, 0}
 """
 
 
+class RateLimiterBackendError(Exception):
+    """Raised when the backing rate-limiter store is unavailable."""
+
+
 class RateLimitExceededError(Exception):
     """Raised when a caller exceeds the configured request rate limit."""
 
@@ -112,15 +116,20 @@ class RedisSlidingWindowRateLimiter:
         now_ms = int(time.time() * 1000)
         window_ms = window_seconds * 1000
         member = f"{now_ms}:{uuid4().hex}"
-        result = self._client.eval(
-            _REDIS_SLIDING_WINDOW_LUA,
-            1,
-            f"{self._key_prefix}{key}",
-            now_ms,
-            window_ms,
-            limit,
-            member,
-        )
+        try:
+            result = self._client.eval(
+                _REDIS_SLIDING_WINDOW_LUA,
+                1,
+                f"{self._key_prefix}{key}",
+                now_ms,
+                window_ms,
+                limit,
+                member,
+            )
+        except Exception as exc:
+            raise RateLimiterBackendError(
+                "Rate limiter store is temporarily unavailable."
+            ) from exc
         allowed, retry_after = int(result[0]), int(result[1])  # type: ignore[index]
         if allowed != 1:
             raise RateLimitExceededError(retry_after=retry_after)
@@ -191,7 +200,12 @@ def get_rate_limiter(settings: Settings) -> RateLimiter:
             "RATE_LIMIT_BACKEND='redis' requires the 'redis' package to be installed."
         ) from exc
 
-    client = redis.Redis.from_url(settings.redis_url, decode_responses=True)
+    client = redis.Redis.from_url(
+        settings.redis_url,
+        decode_responses=True,
+        socket_connect_timeout=2.0,
+        socket_timeout=2.0,
+    )
     limiter = RedisSlidingWindowRateLimiter(client)
     _redis_limiters[settings.redis_url] = limiter
     return limiter

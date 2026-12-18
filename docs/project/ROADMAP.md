@@ -87,7 +87,7 @@ Completion criteria:
 
 ### Phase 2 — Workspace and Multi-Tenant Core
 
-**Status:** Planned
+**Status:** In Progress (Core workspaces, memberships, invitations, audit logs, brands, channels, versioned channel profiles, and pinned project snapshots implemented & SQLite-tested; live PostgreSQL verification pending)
 
 Objectives:
 - Support independent customer workspaces.
@@ -329,14 +329,12 @@ A partially implemented phase must remain In Progress.
 
 ## 7. Current Progress
 
-At the time of this roadmap:
+At the time of this roadmap (verified in repository):
 
-- The initial Git repository is established.
-- The backend foundation and basic tests exist.
-- Project requirements documentation has been drafted.
-- System architecture documentation has been drafted.
-- Architecture decision governance is being established.
-- Most product capabilities remain proposed or unimplemented.
+- The initial Git repository, CI workflow, and documentation foundations are established.
+- **Stage A (Backend Foundation & Auth Hardening):** Core config, SQLAlchemy 2 + Alembic migrations, Argon2id + short-lived JWT + atomic refresh-token rotation/reuse revocation, atomic email verification/password reset tokens (email dispatch pending), and `RateLimiter` (`memory` + `redis` Lua backend + trusted proxy parsing) are implemented and tested on SQLite. Live PostgreSQL and live Redis server runs remain pending.
+- **Stage B (Workspaces, Brands, Channels & Channel Profiles):** Workspaces, memberships, invitations, audit logs, brands, isolated channels, versioned Channel Production Profiles (`ADR-0002` deterministic inheritance), and project profile pinning are implemented and tested on SQLite. Channel-scoped assets, design packs, prompt packs, and pipeline templates remain pending.
+- Remaining production stages (Stages C–I) remain planned/unimplemented.
 
 This section must be updated using verified repository evidence.
 

@@ -7,6 +7,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.rate_limit import (
     RateLimiter,
+    RateLimiterBackendError,
     RateLimitExceededError,
     get_rate_limiter,
     resolve_client_ip,
@@ -72,6 +73,11 @@ def _enforce_rate_limit(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
             detail=str(exc),
             headers={"Retry-After": str(exc.retry_after)},
+        ) from exc
+    except RateLimiterBackendError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
         ) from exc
 
 

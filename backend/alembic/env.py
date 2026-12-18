@@ -5,7 +5,9 @@ from sqlalchemy import pool
 from alembic import context
 from app.core.config import get_settings
 from app.core.database import Base, create_db_engine
+from app.modules.channels import models as _channel_models  # noqa: F401
 from app.modules.identity import models as _identity_models  # noqa: F401
+from app.modules.workspaces import models as _workspace_models  # noqa: F401
 
 config = context.config
 

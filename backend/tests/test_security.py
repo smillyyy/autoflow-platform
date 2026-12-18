@@ -176,6 +176,18 @@ def test_redis_rate_limiter_shares_state_across_workers():
     assert exc_info.value.retry_after >= 1
 
 
+def test_redis_rate_limiter_raises_backend_error_on_connection_failure():
+    from app.core.rate_limit import RateLimiterBackendError
+
+    class _DownRedisClient:
+        def eval(self, *_args: object) -> object:
+            raise ConnectionError("redis unreachable")
+
+    limiter = RedisSlidingWindowRateLimiter(_DownRedisClient())
+    with pytest.raises(RateLimiterBackendError):
+        limiter.check("login:ip:127.0.0.1", limit=5, window_seconds=60)
+
+
 def test_trusted_proxy_ip_resolution_prevents_xff_spoofing():
     no_proxy_settings = Settings(app_env="test", trusted_proxy_cidrs=[])
     direct_req = SimpleNamespace(

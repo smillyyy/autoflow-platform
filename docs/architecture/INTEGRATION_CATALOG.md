@@ -383,7 +383,19 @@ The platform must enforce:
 A fallback must never silently use an unapproved provider, expose private
 data to a new provider, or exceed the customer's spending permissions.
 
-## 11. Implementation Rule
+## 11. $0-First Policy and External Cost Disclosure
+
+Autoflow's initial deployment targets a **$0 incremental budget** on the owner's local Linux workstation.
+
+Before enabling any external provider adapter, the registry must document:
+- Whether an API key or OAuth app is required.
+- Whether a credit card or billing account is required.
+- Free-tier limits and whether automatic paid overages can occur.
+- The local open-source or zero-cost fallback (e.g., `Ollama`/`llama.cpp` for text, `Kokoro ONNX`/`Piper` for TTS, `Whisper` for STT, `FFmpeg`/`Blender`/`Remotion` + local disk for media/rendering).
+
+No paid external call may run without explicit user configuration and workspace cost-cap approval (`autonomy.max_cost_usd`).
+
+## 12. Implementation Rule
 
 This catalog is an inventory and evaluation plan, not an implementation
 claim.
@@ -394,7 +406,7 @@ API access, commercial terms, licensing, security and operational limits.
 Before marking an integration Verified, add automated tests and record
 the tested provider capabilities and limitations.
 
-## 12. Related Documents
+## 13. Related Documents
 
 - [System Architecture](SYSTEM_ARCHITECTURE.md)
 - Provider Adapter Architecture (Planned: `PROVIDER_ADAPTER_ARCHITECTURE.md`)
