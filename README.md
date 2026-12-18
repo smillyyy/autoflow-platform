@@ -38,7 +38,7 @@ These are reference identities, not proof that their legacy pipelines are alread
 
 | Document | Purpose |
 |---|---|
-| [Project Overview](docs/project/PROJECT_OVERVIEW.md) | Product vision and principles |
+| [Project Overview](docs/project/PROJECT_OVERVIEW.md) | Product vision and principles |\n| [Implementation Status](docs/project/IMPLEMENTATION_STATUS.md) | Evidence-based implemented/pending feature register |
 | [Product Requirements](docs/project/PRODUCT_REQUIREMENTS.md) | Functional and non-functional requirements |
 | [Development Roadmap](docs/project/ROADMAP.md) | Phases, dependencies and acceptance gates |
 | [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Platform components and technical boundaries |
@@ -66,9 +66,9 @@ Technology choices and planned integrations must be validated before being treat
 
 ## Development status
 
-The repository contains an initial backend and documentation foundation. Phase 1 implementation and local test results have been reported during development, but live PostgreSQL migration, real Redis/RQ integration and email delivery remain verification or implementation gates. The current GitHub tree is the authoritative shared state; local-only work is not assumed to be committed.
+The GitHub repository now contains the first backend foundation modules: environment configuration, SQLAlchemy engine/session setup, password/token security primitives, and liveness/readiness probes. Authentication endpoints, identity persistence, Alembic migrations, workspace isolation, Redis-backed jobs, and email delivery are not yet implemented in the shared GitHub tree. A local test report from another development environment is not treated as GitHub verification.
 
-Next priority: reconcile and close backend foundation gates, then build workspace/brand/channel domain and persistent orchestration. AI Agent, Project Ops and Supervisor contracts must be designed into those foundations rather than bolted on later.
+Current implementation branch: `feat/phase-1-backend-foundation`. Next: verify this branch in CI, complete identity/authentication and migration foundations, then build workspace/brand/channel domain. AI Agent, Project Ops and Supervisor contracts must be designed into those foundations rather than bolted on later.
 
 ## Development and security
 

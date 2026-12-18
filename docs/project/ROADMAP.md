@@ -61,7 +61,7 @@ Completion criteria:
 
 ### Phase 1 — Backend Core and Identity
 
-**Status:** Planned
+**Status:** In Progress
 
 Objectives:
 - Build the core backend application.
@@ -328,7 +328,9 @@ A partially implemented phase must remain In Progress.
 At the time of this roadmap:
 
 - The initial Git repository is established.
-- The backend foundation and basic tests exist.
+- The default branch contains a minimal FastAPI application and baseline tests.
+- The feature branch adds environment configuration, SQLAlchemy engine/session setup, password hashing, opaque-token helpers, JWT access-token primitives, and liveness/readiness probes.
+- Identity models and authentication endpoints are not yet present in the shared GitHub tree.
 - Project requirements documentation has been drafted.
 - System architecture documentation has been drafted.
 - Architecture decision governance is being established.
@@ -357,6 +359,8 @@ the listed capabilities have already been implemented.
 This track refines the generic phases; no capability is complete until verified in code and tests.
 
 ### Stage A — Close and Verify Backend Foundation
+- Keep Phase 1 In Progress until identity models, authentication flows, migrations and authorization tests are present in the shared repository.
+- Reconcile any local Phase 1 work with the GitHub feature branch before merging.
 - Reconcile local Phase 1 work with GitHub main.
 - Review authentication, token rotation/reuse detection, rate limits and security.
 - Verify SQLite tests, then perform an actual PostgreSQL migration test.
