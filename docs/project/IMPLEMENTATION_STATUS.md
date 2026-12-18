@@ -22,7 +22,7 @@ The default branch contains a minimal FastAPI application, a basic health endpoi
 | JWT access-token encode/decode | `backend/app/core/security.py` | Primitive implemented; no login/refresh endpoints |
 | Liveness probe | `GET /healthz` | Implemented |
 | Database readiness probe | `GET /readyz` | Implemented; requires a reachable configured database |
-| Automated tests | `backend/tests/` | Added; awaiting CI execution |
+| Automated tests | `backend/tests/` | 13 passed in GitHub Actions; 5 dependency/runtime warnings reported |
 | PostgreSQL migration | No Alembic environment or live migration evidence | Pending |
 | Redis/RQ integration | No worker/queue implementation | Pending |
 | User and refresh-session models | Not present | Pending |
@@ -36,7 +36,7 @@ The default branch contains a minimal FastAPI application, a basic health endpoi
 - “Implemented” means code exists in the referenced branch.
 - “Tested” means the relevant automated test has actually run and passed.
 - “Integration-tested” means the real dependency/service was exercised, not only mocked.
-- CI status must be checked on the commit before merging.
+- CI status must be checked on the latest PR head before merging. The initial foundation checks passed on commit `7bb6d7f3a47951af08bc0a609e955cb931204db1`: Ruff passed, 9 files were already formatted, and pytest reported 13 passed with 5 warnings.
 - Never copy secrets into repository files or logs.
 - Local-only files and test reports must not be represented as shared GitHub implementation.
 
