@@ -21,3 +21,18 @@ def test_root_endpoint():
     assert response.status_code == 200
     assert response.json()["message"] == "Welcome to Autoflow Platform API"
     assert response.json()["docs"] == "/docs"
+
+
+def test_system_capabilities_endpoint():
+    response = client.get("/api/v1/system/capabilities")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["app_name"] == "Autoflow"
+    assert set(payload["features"].keys()) == {
+        "scheduler_enabled",
+        "email_notifications_enabled",
+        "remote_access_mode",
+        "ai_copilot_enabled",
+    }
+    assert "jwt_secret_key" not in str(payload).lower()
