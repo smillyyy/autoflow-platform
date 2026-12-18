@@ -2,6 +2,7 @@ from datetime import timedelta
 from uuid import uuid4
 
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
@@ -111,7 +112,13 @@ def register_user(
         purpose=AccountTokenPurpose.EMAIL_VERIFICATION,
         ttl_minutes=settings.email_verification_expire_minutes,
     )
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise EmailAlreadyRegisteredError(
+            "Registration could not be completed."
+        ) from exc
     db.refresh(user)
     return user, verification_token
 
@@ -136,26 +143,34 @@ def request_email_verification(
 
 
 def verify_email_token(db: Session, raw_token: str) -> User:
-    """Consume a single-use email verification token and activate the account."""
+    """Atomically consume a single-use verification token and activate the account."""
     now = utc_now()
-    token_record = db.scalar(
-        select(AccountToken).where(
-            AccountToken.token_hash == hash_opaque_token(raw_token),
+    token_hash = hash_opaque_token(raw_token)
+    claim_result = db.execute(
+        update(AccountToken)
+        .where(
+            AccountToken.token_hash == token_hash,
             AccountToken.purpose == AccountTokenPurpose.EMAIL_VERIFICATION.value,
+            AccountToken.used_at.is_(None),
         )
+        .values(used_at=now)
     )
-    if (
-        token_record is None
-        or token_record.used_at is not None
-        or ensure_utc(token_record.expires_at) <= now
-    ):
+    if claim_result.rowcount != 1:
+        db.rollback()
+        raise InvalidAccountTokenError("Invalid or expired verification token.")
+
+    token_record = db.scalar(
+        select(AccountToken).where(AccountToken.token_hash == token_hash)
+    )
+    if token_record is None or ensure_utc(token_record.expires_at) <= now:
+        db.commit()
         raise InvalidAccountTokenError("Invalid or expired verification token.")
 
     user = get_user_by_id(db, token_record.user_id)
     if user is None or not user.is_active:
+        db.rollback()
         raise InvalidAccountTokenError("Invalid or expired verification token.")
 
-    token_record.used_at = now
     user.is_verified = True
     db.commit()
     db.refresh(user)
@@ -235,23 +250,35 @@ def rotate_refresh_session(
     raw_refresh_token: str,
     settings: Settings,
 ) -> tuple[User, str, str]:
-    """Rotate a refresh token and revoke the whole family on reuse."""
+    """Atomically rotate a refresh token and revoke the entire family on reuse."""
     now = utc_now()
-    existing = db.scalar(
-        select(RefreshSession).where(
-            RefreshSession.token_hash == hash_opaque_token(raw_refresh_token)
+    token_hash = hash_opaque_token(raw_refresh_token)
+    replacement_id = str(uuid4())
+
+    # Atomic conditional claim stops concurrent requests rotating the same token.
+    claim_result = db.execute(
+        update(RefreshSession)
+        .where(
+            RefreshSession.token_hash == token_hash,
+            RefreshSession.revoked_at.is_(None),
         )
+        .values(revoked_at=now, replaced_by_id=replacement_id)
+    )
+
+    existing = db.scalar(
+        select(RefreshSession).where(RefreshSession.token_hash == token_hash)
     )
     if existing is None:
+        db.rollback()
         raise InvalidSessionError("Invalid or expired refresh session.")
 
-    if existing.revoked_at is not None:
-        # Refresh token reuse indicates theft or replay: invalidate the entire family.
+    if claim_result.rowcount != 1:
+        # Token was already revoked (reuse or concurrent replay): revoke entire family.
         revoke_session_family(db, existing.family_id)
         raise InvalidSessionError("Refresh session has been revoked.")
 
     if ensure_utc(existing.expires_at) <= now:
-        existing.revoked_at = now
+        existing.replaced_by_id = None
         db.commit()
         raise InvalidSessionError("Invalid or expired refresh session.")
 
@@ -262,16 +289,13 @@ def rotate_refresh_session(
 
     new_raw_refresh = generate_opaque_token()
     replacement = RefreshSession(
+        id=replacement_id,
         user_id=user.id,
         family_id=existing.family_id,
         token_hash=hash_opaque_token(new_raw_refresh),
         expires_at=now + timedelta(days=settings.refresh_token_expire_days),
     )
     db.add(replacement)
-    db.flush()
-
-    existing.revoked_at = now
-    existing.replaced_by_id = replacement.id
     db.commit()
 
     access_token = create_access_token(
@@ -326,26 +350,34 @@ def confirm_password_reset(
     raw_token: str,
     new_password: str,
 ) -> User:
-    """Reset a user's password once and revoke all active refresh sessions."""
+    """Atomically consume a password-reset token and revoke all active sessions."""
     now = utc_now()
-    token_record = db.scalar(
-        select(AccountToken).where(
-            AccountToken.token_hash == hash_opaque_token(raw_token),
+    token_hash = hash_opaque_token(raw_token)
+    claim_result = db.execute(
+        update(AccountToken)
+        .where(
+            AccountToken.token_hash == token_hash,
             AccountToken.purpose == AccountTokenPurpose.PASSWORD_RESET.value,
+            AccountToken.used_at.is_(None),
         )
+        .values(used_at=now)
     )
-    if (
-        token_record is None
-        or token_record.used_at is not None
-        or ensure_utc(token_record.expires_at) <= now
-    ):
+    if claim_result.rowcount != 1:
+        db.rollback()
+        raise InvalidAccountTokenError("Invalid or expired password reset token.")
+
+    token_record = db.scalar(
+        select(AccountToken).where(AccountToken.token_hash == token_hash)
+    )
+    if token_record is None or ensure_utc(token_record.expires_at) <= now:
+        db.commit()
         raise InvalidAccountTokenError("Invalid or expired password reset token.")
 
     user = get_user_by_id(db, token_record.user_id)
     if user is None or not user.is_active:
+        db.rollback()
         raise InvalidAccountTokenError("Invalid or expired password reset token.")
 
-    token_record.used_at = now
     user.hashed_password = hash_password(new_password)
     revoke_all_user_sessions(db, user.id)
     db.commit()

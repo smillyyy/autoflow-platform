@@ -29,6 +29,7 @@ def test_system_capabilities_endpoint():
     assert response.status_code == 200
     payload = response.json()
     assert payload["app_name"] == "Autoflow"
+    assert payload["auth_email_dispatch"] == "pending"
     assert set(payload["features"].keys()) == {
         "scheduler_enabled",
         "email_notifications_enabled",

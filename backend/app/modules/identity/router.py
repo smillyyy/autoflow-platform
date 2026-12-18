@@ -5,7 +5,12 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
-from app.core.rate_limit import RateLimitExceededError, auth_rate_limiter
+from app.core.rate_limit import (
+    RateLimiter,
+    RateLimitExceededError,
+    get_rate_limiter,
+    resolve_client_ip,
+)
 from app.modules.identity.dependencies import get_current_user
 from app.modules.identity.models import User
 from app.modules.identity.schemas import (
@@ -47,16 +52,17 @@ def _enforce_rate_limit(
     scope: str,
     identifier: str | None,
     settings: Settings,
+    limiter: RateLimiter,
 ) -> None:
     """Enforce IP and identifier sliding-window rate limits."""
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = resolve_client_ip(request, settings)
     keys = [f"{scope}:ip:{client_ip}"]
     if identifier:
         keys.append(f"{scope}:id:{identifier.strip().lower()}")
 
     try:
         for key in keys:
-            auth_rate_limiter.check(
+            limiter.check(
                 key,
                 limit=settings.auth_rate_limit_max_attempts,
                 window_seconds=settings.auth_rate_limit_window_seconds,
@@ -86,6 +92,7 @@ def register(
         scope="register",
         identifier=payload.email,
         settings=settings,
+        limiter=get_rate_limiter(settings),
     )
     try:
         user, _verification_token = register_user(db, payload, settings)
@@ -104,16 +111,20 @@ def resend_verification(
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> MessageResponse:
-    """Trigger email verification token issuance without leaking account status."""
+    """Create a verification token if eligible; automated email dispatch is pending."""
     _enforce_rate_limit(
         request=request,
         scope="verify_request",
         identifier=payload.email,
         settings=settings,
+        limiter=get_rate_limiter(settings),
     )
     request_email_verification(db, payload.email, settings)
     return MessageResponse(
-        message="If the account requires verification, a token has been queued."
+        message=(
+            "If the account is eligible, a verification token was recorded. "
+            "Automated email dispatch is pending and not enabled in this build."
+        )
     )
 
 
@@ -146,6 +157,7 @@ def login(
         scope="login",
         identifier=payload.email,
         settings=settings,
+        limiter=get_rate_limiter(settings),
     )
     try:
         user = authenticate_user(db, payload.email, payload.password)
@@ -187,6 +199,7 @@ def refresh_session(
         scope="refresh",
         identifier=None,
         settings=settings,
+        limiter=get_rate_limiter(settings),
     )
     try:
         user, access_token, new_refresh_token = rotate_refresh_session(
@@ -231,16 +244,20 @@ def initiate_password_reset(
     db: Annotated[Session, Depends(get_db)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> MessageResponse:
-    """Request a single-use password reset token with generic response."""
+    """Issue a password reset token if eligible; email dispatch is pending."""
     _enforce_rate_limit(
         request=request,
         scope="password_reset",
         identifier=payload.email,
         settings=settings,
+        limiter=get_rate_limiter(settings),
     )
     request_password_reset(db, payload.email, settings)
     return MessageResponse(
-        message="If an account with that email exists, reset instructions were queued."
+        message=(
+            "If the account is eligible, a password reset token was recorded. "
+            "Automated email dispatch is pending and not enabled in this build."
+        )
     )
 
 

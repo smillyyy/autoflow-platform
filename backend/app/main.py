@@ -42,6 +42,7 @@ def system_capabilities(
     return {
         "app_name": current_settings.app_name,
         "environment": current_settings.app_env,
+        "auth_email_dispatch": "pending",
         "features": {
             "scheduler_enabled": current_settings.scheduler_enabled,
             "email_notifications_enabled": (

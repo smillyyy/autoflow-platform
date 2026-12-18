@@ -25,6 +25,7 @@ def create_db_engine(database_url: str) -> Engine:
     connect_args: dict[str, object] = {}
     if database_url.startswith("sqlite"):
         connect_args["check_same_thread"] = False
+        connect_args["timeout"] = 30
     return create_engine(
         database_url,
         connect_args=connect_args,

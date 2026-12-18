@@ -6,4 +6,5 @@ pydantic-settings>=2.7,<3.0
 psycopg[binary]>=3.2,<4.0
 argon2-cffi>=23.1,<26.0
 PyJWT[crypto]>=2.10,<3.0
+redis>=5.2,<7.0
 ruff>=0.11,<1.0
