@@ -200,3 +200,16 @@ Meaningful milestones should include:
 - GitHub synchronization
 
 A commit must represent genuine project progress, not artificial activity.
+
+
+## 9. Autonomous Operations and Control Plane
+
+Autoflow preserves the operating concepts of the original local automation studio: an AI Agent for reasoning, deterministic Project Ops for factual state and controlled actions, a persistent Scheduler, an independent Supervisor/Watchdog, and a secure dashboard control plane. These are separate logical modules with explicit authorization and audit boundaries. The Agent is never the source of truth for system state and cannot execute unrestricted shell commands. See the [AI Agent and Operations Architecture](../architecture/AI_AGENT_AND_OPERATIONS.md).
+
+## 10. Channel Independence
+
+A shared production runtime serves multiple channels, while each channel owns a versioned creative profile and may select its own research, script, asset, design, voice, scene, renderer, quality and publishing workflow. Initial legacy identities to preserve are ISU THINKS (history/maps/trade) and In This Town (Roblox-inspired 3D skits). Their legacy integrations are not considered migrated until audited and tested. See the [Old-to-New Capability Matrix](../architecture/OLD_TO_NEW_CAPABILITY_MATRIX.md).
+
+## 11. Local-First Operating Constraints
+
+The initial deployment target is one owner-controlled Linux Mint workstation, a $0 incremental budget and one heavy render at a time. Paid/cloud integrations and remote workers remain optional and disabled without explicit approval. Local jobs resume after restart but cannot run while the computer is powered off.

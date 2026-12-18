@@ -572,3 +572,42 @@ Each channel independently configures manual, assisted or autonomous operation, 
 ### Local-First Offline Buffer
 
 The initial deployment works locally without paid cloud infrastructure. Completed outputs remain in a persistent local publishing buffer with channel, metadata, scheduled time, upload state, retry history and remote video ID. Network outages must not lose media or cause duplicate uploads. Local jobs/uploads run only while the computer is powered on and the local worker is active. Cloud execution requires explicit permission and cost approval.
+
+
+## 17. AI Agent, Project Operations and Autonomous Control Plane
+
+Autoflow includes an AI-assisted control plane, but model reasoning and deterministic system operations are separate capabilities.
+
+### 17.1 AI Gateway and Agent
+- Provide replaceable provider adapters for configured hosted or local models.
+- Support intent interpretation, content assistance, explanations and evidence-grounded planning.
+- Validate structured outputs and treat model/retrieved content as untrusted input.
+- Apply workspace/channel-scoped context retrieval and retention rules.
+- Never expose secrets to prompts or agent memory.
+- Provider fallback must respect explicit model allowlists, quotas and cost ceilings; no surprise paid usage.
+
+### 17.2 Deterministic Project Ops
+- Expose typed read-only tools for channels, profiles, jobs, schedules, workers, logs, telemetry, assets and publishing state.
+- Expose mutating tools only through server-side authorization, validation, approval policy and audit logging.
+- Use actual tool results as the source of truth for operational answers.
+- A client-supplied workspace or channel identifier is never proof of authorization.
+
+### 17.3 Guarded Execution
+- Separate intent interpretation, policy evaluation and execution.
+- The Agent cannot execute arbitrary shell commands or bypass registered tools.
+- Raw command execution is disabled by default for SaaS tenants.
+- Owner-controlled local diagnostics, if provided, require allowlists, elevation, timeouts, output/resource limits and audit records.
+- High-impact operations require human approval unless an explicit narrow autonomous policy permits them.
+
+### 17.4 Supervisor and Operational Recovery
+- An independent Supervisor monitors API/database/queue/worker health, stale leases, disk pressure and local worker availability.
+- Recovery is bounded, idempotent and auditable.
+- Scheduler owns cadence and missed-run policy; Supervisor owns health and recovery; workers execute authorized tasks.
+- Linux Mint is the initial host target. Windows PowerShell, WMI and Task Scheduler behavior must not be copied directly; use OS-specific adapters.
+
+### 17.5 Dashboard, Remote Access and Notifications
+- Provide a responsive control plane for chat, jobs, channels, schedules, worker health, media buffer, approvals and audit history.
+- PWA and private remote access are future capabilities; optional private-network access must remain authenticated.
+- Notifications use replaceable adapters and must not expose credentials.
+
+See [AI Agent and Operations Architecture](../architecture/AI_AGENT_AND_OPERATIONS.md), [Old-to-New Capability Matrix](../architecture/OLD_TO_NEW_CAPABILITY_MATRIX.md) and [Integration Catalog](../integrations/INTEGRATION_CATALOG.md).

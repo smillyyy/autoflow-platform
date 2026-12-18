@@ -1,63 +1,86 @@
 # Autoflow Platform
 
-A modular, multi-tenant automation SaaS platform for AI-powered
-content production and workflow automation.
+Autoflow is a local-first, multi-channel autonomous content operating platform evolving toward a secure, modular, multi-tenant SaaS.
 
-## Product Documentation
+Its goal is broader than video generation: it combines a channel-aware content factory with an AI-assisted operations control plane. Shared infrastructure coordinates jobs and workers; each channel retains its own creative identity and production workflow.
 
-| Document | Description |
+> Project status: Early development. Documentation describes intended product behavior and architecture; it is not proof that every capability is implemented. Consult the roadmap and capability matrix before relying on a feature.
+
+## Product pillars
+
+1. Multi-channel Content Factory: research, scripts, assets, narration, rendering, QA, publishing and analytics.
+2. Independent Channel Profiles: versioned editorial, visual, audio, asset, pipeline, renderer, quality and publishing configuration for every channel.
+3. AI Agent + Project Ops: conversational reasoning is separated from deterministic, permission-checked tools that report actual system state.
+4. Autonomous Operations: persistent scheduling, workers, watchdog/supervisor, recovery, notifications and audit history.
+5. Local-first Control Plane: responsive dashboard and future PWA for monitoring and controlling local production, with optional secure remote access.
+
+## Channel model
+
+Autoflow uses a shared production runtime with isolated, versioned channel profiles. It does not create a separate codebase for every channel and does not force every channel through one generic creative template.
+
+Initial legacy channel identities to preserve during future integration:
+
+- ISU THINKS: history, maps and trade; documentary/research-led production.
+- In This Town: Roblox-inspired 3D skit/story production.
+
+These are reference identities, not proof that their legacy pipelines are already integrated. Each channel may select different prompts, script structures, visual systems, asset collections, voice settings, scene templates, renderers, output presets, QA gates and publishing rules. Every production run records an immutable snapshot of the profile and pipeline versions it used.
+
+## Local-first operating constraints
+
+- Initial target: owner-controlled Linux Mint workstation.
+- Current incremental budget: $0.
+- Initial heavy-render concurrency: one on the constrained 8 GB RAM workstation.
+- No paid API, subscription, VPS, hosted storage or cloud worker is enabled without explicit approval.
+- Local jobs and uploads pause while the computer is powered off; persistent state resumes when the application and worker restart.
+- Cloud and remote workers are future optional extensions, not prerequisites.
+
+## Documentation
+
+| Document | Purpose |
 |---|---|
-| [Project Overview](docs/project/PROJECT_OVERVIEW.md) | Product vision, scope and principles |
+| [Project Overview](docs/project/PROJECT_OVERVIEW.md) | Product vision and principles |
 | [Product Requirements](docs/project/PRODUCT_REQUIREMENTS.md) | Functional and non-functional requirements |
-| [Development Roadmap](docs/project/ROADMAP.md) | Development phases and milestones |
-| [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Proposed system architecture |
-| [Architecture Overview](docs/architecture/overview.md) | Initial architecture overview |
-| [Architecture Decision Register](docs/decisions/ARCHITECTURE_DECISIONS.md) | Decision status and open topics |
-| [ADR-0001: Modular Monolith](docs/decisions/ADR-0001-modular-monolith.md) | Initial architecture decision proposal |
-| [Team Collaboration Log](docs/collaboration/TEAM_LOG.md) | Responsibilities and collaboration workflow |
+| [Development Roadmap](docs/project/ROADMAP.md) | Phases, dependencies and acceptance gates |
+| [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Platform components and technical boundaries |
+| [AI Agent & Operations Architecture](docs/architecture/AI_AGENT_AND_OPERATIONS.md) | Agent, Project Ops, execution policy and Supervisor |
+| [Old-to-New Capability Matrix](docs/architecture/OLD_TO_NEW_CAPABILITY_MATRIX.md) | Legacy capability preservation and verification status |
+| [Integration Catalog](docs/integrations/INTEGRATION_CATALOG.md) | Providers, tools, cost and verification requirements |
+| [Architecture Overview](docs/architecture/overview.md) | Concise architecture summary |
+| [Architecture Decision Register](docs/decisions/ARCHITECTURE_DECISIONS.md) | Decision status and links |
+| [ADR-0001: Modular Monolith](docs/decisions/ADR-0001-modular-monolith.md) | Initial backend architecture proposal |
+| [ADR-0002: Channel Production Profiles](docs/decisions/ADR-0002-channel-production-profiles.md) | Shared runtime and channel isolation |
+| [ADR-0003: Agent and Execution Boundary](docs/decisions/ADR-0003-agent-and-execution-boundary.md) | Reasoning, deterministic tools and guarded execution |
+| [Team Collaboration Log](docs/collaboration/TEAM_LOG.md) | Collaboration workflow |
 
-## Technology Stack
+## Intended technology direction
 
-- Backend: Python 3.12, FastAPI
-- ORM: SQLAlchemy 2
-- Migrations: Alembic
+- Backend: Python 3.12, FastAPI, SQLAlchemy 2, Alembic
 - Frontend: React, TypeScript, Vite, Tailwind CSS
-- Database: PostgreSQL
-- Background Jobs: Redis and RQ
-- Testing: Pytest, Vitest
+- Database: PostgreSQL as primary target
+- Background jobs: Redis and RQ
+- Media: Blender, Remotion and FFmpeg through renderer adapters
+- AI/media integrations: replaceable provider adapters
+- Local execution: isolated worker processes, resource-aware scheduling
 
-## Architecture
+Technology choices and planned integrations must be validated before being treated as operational.
 
-The initial architecture proposes a modular monolith.
-Background processing is designed to be separated from API request handling.
+## Development status
 
-Architecture documents distinguish the existing implementation
-from proposed and planned capabilities.
+The repository contains an initial backend and documentation foundation. Phase 1 implementation and local test results have been reported during development, but live PostgreSQL migration, real Redis/RQ integration and email delivery remain verification or implementation gates. The current GitHub tree is the authoritative shared state; local-only work is not assumed to be committed.
 
-## Development
+Next priority: reconcile and close backend foundation gates, then build workspace/brand/channel domain and persistent orchestration. AI Agent, Project Ops and Supervisor contracts must be designed into those foundations rather than bolted on later.
 
-Consult the product requirements and roadmap before implementing
-new platform capabilities.
+## Development and security
 
-Run the backend tests from the backend project directory.
+- Read the roadmap and relevant ADR before implementing a capability.
+- Run backend checks from the backend project directory.
+- Never commit real environment files, API keys, OAuth tokens, refresh tokens or private credentials.
+- Use the example environment file only for placeholders.
+- Enforce authorization in backend services, not only in the UI.
+- Do not expose unrestricted shell/RCE access to an LLM or ordinary workspace user.
+- Preserve legacy source projects; audit before reuse and never migrate them blindly.
+- Mark features as implemented only after code and tests verify them.
 
-## Security
+## License and project maturity
 
-- Never commit secrets or real environment files.
-- Use `.env.example` as a configuration template.
-- Enforce workspace-level authorization.
-- Protect customer data and credentials.
-- Review security-sensitive changes before merging.
-
-## Project Status
-
-The repository currently contains the initial backend foundation
-and project documentation.
-
-Planned capabilities must not be treated as implemented features.
-
-
-## Additional Architecture Reference
-
-- [ADR-0002: Channel Production Profiles](docs/decisions/ADR-0002-channel-production-profiles.md)
-- [Autonomous Multi-Channel Content Factory Roadmap](docs/project/ROADMAP.md#9-product-specific-delivery-track--autonomous-multi-channel-content-factory)
+This repository is under active development. Product requirements and proposed architecture are subject to maintainer review; proposed ADRs are not automatically accepted decisions.

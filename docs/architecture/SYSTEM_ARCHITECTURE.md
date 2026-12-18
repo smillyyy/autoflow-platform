@@ -912,3 +912,34 @@ Pre-publication scoring estimates likely performance with uncertainty; it is not
 ### 23.8 Local-First Constraints
 
 Initial target: one owner-controlled Linux workstation, $0 incremental infrastructure spend and one heavy render at a time. Avoid mandatory cloud services, paid APIs and hosted object storage in the first local milestone. Keep future cloud/remote adapters disabled until explicitly approved.
+
+
+## 24. AI Agent and Autonomous Operations Control Plane
+
+The Agent, Project Ops, Policy/Approval layer and Supervisor are distinct logical modules. See [AI Agent and Operations Architecture](AI_AGENT_AND_OPERATIONS.md) for the full contracts.
+
+### 24.1 AI Gateway and Agent
+The AI Gateway provides replaceable hosted/local model adapters, schema validation, bounded retries, provider policy and usage metadata. The Agent interprets requests and generates content or explanations. It is not authoritative for operational state and cannot directly execute arbitrary operating-system commands.
+
+### 24.2 Project Ops Tool Registry
+Project Ops exposes typed, permission-scoped read and mutation tools. Read tools retrieve authoritative job/channel/worker/scheduler/asset/publishing state. Mutation tools require server-side authorization, validation, idempotency strategy, approval policy and audit records.
+
+### 24.3 Policy and Execution Boundary
+All actions pass through a deterministic policy layer before execution. LLM output is untrusted input. Raw shell execution is disabled by default for SaaS tenants; any owner-only local diagnostic capability must be allowlisted, elevated, bounded and audited.
+
+### 24.4 Supervisor
+An independent Supervisor monitors service/worker health, heartbeats, stale leases, resource pressure and restart recovery. It performs bounded recovery and emits audit/notification events. It does not own content cadence or creative decisions; those remain with the Scheduler and channel pipeline.
+
+### 24.5 Dashboard and Remote Control
+The dashboard is the secured control plane for chat, production, schedules, approvals, worker/system health, local publishing buffer, notifications and audit history. PWA and private remote access are optional future interfaces. Remote access must not expose worker execution or shell control publicly.
+
+### 24.6 Linux-First Local Operations
+Initial local execution targets Linux Mint. Process/service management and telemetry are implemented behind OS adapters. Windows-specific PowerShell, WMI and Task Scheduler assumptions from legacy software must not leak into shared domain logic.
+
+### 24.7 AI and Operations Acceptance
+- Operational answers use Project Ops evidence.
+- Tool calls are authorized and tenant-scoped.
+- Model output cannot bypass policy or invoke arbitrary commands.
+- Mutations are audited and safe to retry.
+- Supervisor recovery cannot duplicate publishing side effects or delete the only completed artifact.
+- Provider fallback respects configured cost ceilings.

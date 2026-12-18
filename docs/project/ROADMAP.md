@@ -418,3 +418,47 @@ This track refines the generic phases; no capability is complete until verified 
 
 ### Sequencing Rule
 Do not skip foundation verification. Stabilize backend domain contracts before a full UI. Integrate legacy renderers only after worker contracts, Linux compatibility and resource limits are tested.
+
+
+## 10. Integrated Product Roadmap — Controlling Sequence
+
+This section consolidates the generic platform roadmap with the autonomous multi-channel studio requirements. It is the controlling product sequence; generic phase groupings above are planning categories. Status labels describe shared GitHub evidence, not uncommitted local work.
+
+| Phase | Scope | Exit evidence | Status at this documentation revision |
+|---|---|---|---|
+| 1 | Backend foundation, identity and security | Auth/security tests; live PostgreSQL migration; real Redis/RQ test; CI evidence | Partially implemented/reported; live integration gates open |
+| 2 | Workspaces, memberships, projects, brands, channels and account connections | Tenant isolation, RBAC and ownership tests | Next after Phase 1 gates |
+| 3 | Durable job lifecycle, scheduler, cadence, cooldown, retries, idempotency and missed-run policy | Restart/retry/overlap and duplicate-side-effect tests | Planned |
+| 4 | Linux local workers and independent Supervisor | Worker capability, heartbeat, stale lease and recovery tests | Planned |
+| 5 | Legacy pipeline/renderer adapters | Compatibility, license, security and representative output tests | Planned; legacy sources remain read-only |
+| 6 | AI Gateway, Agent, deterministic Project Ops and guarded execution | Tool authorization, evidence-grounding, policy-bypass and secret-redaction tests | Architecture documented; implementation planned |
+| 7 | Versioned channel production profiles and isolated workflows | Profile inheritance, immutable run snapshots and cross-channel isolation tests | Architecture documented; implementation planned |
+| 8 | Research, source collection, script generation and Prompt Refiner | Source provenance, schema validation and channel-specific output tests | Planned |
+| 9 | Asset intelligence, stock discovery, licensing and local asset library | Attribution, deduplication, refresh and storage tests | Planned |
+| 10 | Blender/Remotion/FFmpeg production and resource-aware rendering | Linux smoke tests, renderer contracts and one-render concurrency | Planned |
+| 11 | Technical/editorial QA and retention-potential estimation | QA fixtures; uncertainty-aware estimate; no claim of actual retention | Planned |
+| 12 | Persistent local media buffer and offline recovery | Restart/offline/retry tests; no data loss or duplicate upload | Planned |
+| 13 | YouTube OAuth, upload and scheduled publishing | Authorized account isolation, upload reconciliation and publish scheduling tests | Planned |
+| 14 | Post-publication analytics, notifications and controlled autonomy | Actual analytics attribution, approval modes, quotas and emergency pause tests | Planned |
+| 15 | PWA, optional private remote access, remote workers and cloud expansion | Security review, explicit permissions and cost controls | Future; disabled in $0 local-first stage |
+
+### 10.1 Phase 1 closure gates
+The last reported local work included authentication hardening and automated tests, but the shared GitHub tree must be checked before treating that work as synchronized. Phase 1 is not closed until:
+- Current local and remote code are reconciled without discarding work.
+- Authentication/security checks and CI pass on committed code.
+- A real PostgreSQL migration is exercised.
+- A real Redis/RQ integration test is completed; mocks alone are insufficient.
+- Email delivery is implemented with an approved provider or explicitly left pending and disabled.
+- No secrets or legacy environment files are committed.
+
+### 10.2 Architecture dependencies
+- Workspace/brand/channel ownership precedes channel profile persistence.
+- Durable job records and version snapshots precede autonomous scheduling.
+- Worker contracts precede legacy renderer integration.
+- AI Agent tools depend on Project Ops schemas and backend authorization.
+- Supervisor recovery depends on durable job leases and idempotent side effects.
+- Publishing buffer and upload reconciliation precede zero-touch publishing.
+- Actual analytics feedback follows publication and is distinct from pre-publication estimates.
+
+### 10.3 Local-first constraints
+The initial deployment remains Linux Mint, $0 incremental infrastructure spend and one heavy render at a time on the target 8 GB RAM workstation. The system must not silently activate paid providers, VPS/cloud resources or hosted storage. Local processing pauses while the machine is off and resumes from durable state.

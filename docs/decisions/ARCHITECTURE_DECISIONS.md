@@ -88,3 +88,6 @@ are reviewed, approved, rejected or superseded.
 | ID | Decision | Status | Record |
 |---|---|---|---|
 | ADR-0002 | Shared Runtime with Versioned Channel-Specific Creative Profiles | Proposed | [ADR-0002](ADR-0002-channel-production-profiles.md) |
+
+
+| ADR-0003 | Separate AI Reasoning, Deterministic Operations and Guarded Execution | Proposed | [ADR-0003](ADR-0003-agent-and-execution-boundary.md) |
