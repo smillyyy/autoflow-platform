@@ -90,6 +90,11 @@ def create_channel(
     payload: ChannelCreateRequest,
 ) -> Channel:
     """Create an isolated channel and initialize profile version 1."""
+    workspace = db.get(Workspace, workspace_id)
+    if workspace is None:
+        raise ChannelResourceNotFoundError("Workspace not found.")
+
+    brand_defaults: dict[str, Any] | None = None
     if payload.brand_id is not None:
         brand = db.scalar(
             select(Brand).where(
@@ -99,6 +104,7 @@ def create_channel(
         )
         if brand is None:
             raise ChannelResourceNotFoundError("Brand not found in this workspace.")
+        brand_defaults = brand.defaults_json
 
     channel = Channel(
         workspace_id=workspace_id,
@@ -125,6 +131,8 @@ def create_channel(
     )
     # Seed initial version from platform-safe defaults merged with initial profile.
     seeded_config = resolve_channel_profile_layers(
+        workspace_defaults=workspace.settings_json or None,
+        brand_defaults=brand_defaults,
         channel_profile=initial_profile_data,
     ).model_dump()
 
@@ -333,7 +341,7 @@ def resolve_channel_profile(
             brand_defaults = brand.defaults_json
 
     resolved = resolve_channel_profile_layers(
-        workspace_defaults=workspace.settings_json or PLATFORM_SAFE_DEFAULTS,
+        workspace_defaults=workspace.settings_json or None,
         brand_defaults=brand_defaults,
         channel_profile=profile_version.profile_json,
         project_overrides=project_overrides,
