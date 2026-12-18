@@ -30,7 +30,9 @@ class Settings(BaseSettings):
         if self.app_env == "production":
             secret = self.jwt_secret_key.get_secret_value()
             if secret == "dev-only-change-me" or len(secret) < 32:
-                raise ValueError("Production requires a JWT secret of at least 32 characters")
+                raise ValueError(
+                    "Production requires a JWT secret of at least 32 characters"
+                )
             if not self.database_url.startswith(("postgresql://", "postgresql+")):
                 raise ValueError("Production requires PostgreSQL")
 
