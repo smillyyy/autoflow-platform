@@ -60,6 +60,11 @@ def test_password_hash_and_verify():
     assert verify_password("StrongPassword123!", "not-a-valid-hash") is False
 
 
+def test_password_hashing_rejects_short_password():
+    with pytest.raises(ValueError, match="at least 12 characters"):
+        hash_password("a" * 11)
+
+
 def test_opaque_token_generation_and_hashing():
     raw_a = generate_opaque_token()
     raw_b = generate_opaque_token()
@@ -86,6 +91,8 @@ def test_jwt_create_and_strict_decode():
     assert payload.sub == "user-123"
     assert payload.is_platform_owner is False
     assert payload.typ == "access"
+    assert payload.jti
+    assert payload.exp - payload.iat == 600
     assert payload.iss == settings.jwt_issuer
     assert payload.aud == settings.jwt_audience
 
@@ -128,10 +135,10 @@ def test_jwt_rejects_expired_tampered_and_wrong_claims():
             "exp": 9999999999,
             "jti": "abc",
         },
-        settings.jwt_secret_key,
+        settings.jwt_secret_key.get_secret_value(),
         algorithm=settings.jwt_algorithm,
     )
-    with pytest.raises(TokenError):
+    with pytest.raises(TokenError, match="Invalid token type"):
         decode_access_token(wrong_typ, settings)
 
 
@@ -155,6 +162,7 @@ def test_production_settings_enforce_secret_and_redis_backend():
 
     prod_settings = Settings(
         app_env="production",
+        database_url="postgresql+psycopg://localhost/db",
         jwt_secret_key="a-very-strong-production-secret-key-over-32-chars",
         rate_limit_backend="redis",
     )

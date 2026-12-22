@@ -1,8 +1,11 @@
 from typing import Annotated
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException, status
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import Settings, get_settings
+from app.core.database import get_engine
 from app.modules.channels.router import router as channels_router
 from app.modules.identity.router import router as auth_router
 from app.modules.workspaces.router import router as workspaces_router
@@ -10,8 +13,8 @@ from app.modules.workspaces.router import router as workspaces_router
 settings = get_settings()
 
 app = FastAPI(
-    title="Autoflow Platform API",
-    description="Backend API for the Autoflow automation platform",
+    title=f"{settings.app_name} Platform API",
+    description="Backend API for the Autoflow autonomous content platform",
     version="0.1.0",
 )
 
@@ -20,16 +23,33 @@ app.include_router(workspaces_router, prefix=settings.api_v1_prefix)
 app.include_router(channels_router, prefix=settings.api_v1_prefix)
 
 
-@app.get("/healthz")
+def check_database() -> bool:
+    try:
+        with get_engine().connect() as connection:
+            connection.execute(text("SELECT 1"))
+        return True
+    except SQLAlchemyError:
+        return False
+
+
+@app.get("/healthz", tags=["system"])
 def health_check() -> dict[str, str]:
-    """Liveness endpoint for health probes."""
-    return {
-        "status": "healthy",
-        "service": "autoflow-api",
-    }
+    """Liveness probe: confirms that the API process is responding."""
+    return {"status": "healthy", "service": "autoflow-api"}
 
 
-@app.get("/")
+@app.get("/readyz", tags=["system"])
+def readiness_check() -> dict[str, str]:
+    """Readiness probe: confirms that required database access is available."""
+    if not check_database():
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"status": "not_ready", "dependency": "database"},
+        )
+    return {"status": "ready", "database": "available"}
+
+
+@app.get("/", tags=["system"])
 def root() -> dict[str, str]:
     """Root API metadata endpoint."""
     return {

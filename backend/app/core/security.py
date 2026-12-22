@@ -5,11 +5,12 @@ from uuid import uuid4
 
 import jwt
 from argon2 import PasswordHasher
-from argon2.exceptions import InvalidHashError, VerifyMismatchError
+from argon2.exceptions import InvalidHashError, VerificationError
 from pydantic import BaseModel
 
 from app.core.config import Settings
 
+MIN_PASSWORD_LENGTH = 12
 _password_hasher = PasswordHasher()
 
 
@@ -32,6 +33,10 @@ class TokenPayload(BaseModel):
 
 def hash_password(password: str) -> str:
     """Hash a plaintext password using Argon2id."""
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise ValueError(
+            f"Password must contain at least {MIN_PASSWORD_LENGTH} characters"
+        )
     return _password_hasher.hash(password)
 
 
@@ -39,7 +44,7 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verify a plaintext password against a stored Argon2 hash."""
     try:
         return _password_hasher.verify(hashed_password, plain_password)
-    except (VerifyMismatchError, InvalidHashError):
+    except (VerificationError, InvalidHashError):
         return False
 
 
@@ -79,7 +84,7 @@ def create_access_token(
     }
     return jwt.encode(
         payload,
-        settings.jwt_secret_key,
+        settings.jwt_secret_key.get_secret_value(),
         algorithm=settings.jwt_algorithm,
     )
 
@@ -89,7 +94,7 @@ def decode_access_token(token: str, settings: Settings) -> TokenPayload:
     try:
         raw_payload = jwt.decode(
             token,
-            settings.jwt_secret_key,
+            settings.jwt_secret_key.get_secret_value(),
             algorithms=[settings.jwt_algorithm],
             issuer=settings.jwt_issuer,
             audience=settings.jwt_audience,

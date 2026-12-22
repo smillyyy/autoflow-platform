@@ -332,6 +332,7 @@ A partially implemented phase must remain In Progress.
 At the time of this roadmap (verified in repository):
 
 - The initial Git repository, CI workflow, and documentation foundations are established.
+- The API exposes process liveness at `/healthz` and database readiness at `/readyz`.
 - **Stage A (Backend Foundation & Auth Hardening):** Core config, SQLAlchemy 2 + Alembic migrations, Argon2id + short-lived JWT + atomic refresh-token rotation/reuse revocation, atomic email verification/password reset tokens (email dispatch pending), and `RateLimiter` (`memory` + `redis` Lua backend + trusted proxy parsing) are implemented and tested on SQLite. Live PostgreSQL and live Redis server runs remain pending.
 - **Stage B (Workspaces, Brands, Channels & Channel Profiles):** Workspaces, memberships, invitations, audit logs, brands, isolated channels, versioned Channel Production Profiles (`ADR-0002` deterministic inheritance), and project profile pinning are implemented and tested on SQLite. Channel-scoped assets, design packs, prompt packs, and pipeline templates remain pending.
 - Remaining production stages (Stages C–I) remain planned/unimplemented.
@@ -359,6 +360,7 @@ the listed capabilities have already been implemented.
 This track refines the generic phases; no capability is complete until verified in code and tests.
 
 ### Stage A — Close and Verify Backend Foundation
+- Keep Phase 1 In Progress until the remaining verification steps pass.
 - Reconcile local Phase 1 work with GitHub main.
 - Review authentication, token rotation/reuse detection, rate limits and security.
 - Verify SQLite tests, then perform an actual PostgreSQL migration test.

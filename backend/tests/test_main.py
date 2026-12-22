@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
+from sqlalchemy.exc import SQLAlchemyError
 
+from app.core.database import create_db_engine
 from app.main import app
 
 client = TestClient(app)
@@ -21,6 +23,30 @@ def test_root_endpoint():
     assert response.status_code == 200
     assert response.json()["message"] == "Welcome to Autoflow Platform API"
     assert response.json()["docs"] == "/docs"
+
+
+def test_readiness_check_reports_database(monkeypatch):
+    monkeypatch.setattr("app.main.get_engine", lambda: create_db_engine("sqlite://"))
+
+    response = client.get("/readyz")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready", "database": "available"}
+
+
+def test_readiness_check_fails_when_database_is_unavailable(monkeypatch):
+    def unavailable_engine():
+        raise SQLAlchemyError("Database unavailable")
+
+    monkeypatch.setattr("app.main.get_engine", unavailable_engine)
+
+    response = client.get("/readyz")
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == {
+        "status": "not_ready",
+        "dependency": "database",
+    }
 
 
 def test_system_capabilities_endpoint():

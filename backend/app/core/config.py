@@ -2,7 +2,7 @@ from functools import lru_cache
 from ipaddress import ip_network
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _DEFAULT_DEV_SECRET = "CHANGE_ME_FOR_LOCAL_DEVELOPMENT_ONLY"
@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./autoflow_dev.db"
     redis_url: str = "redis://localhost:6379/0"
 
-    jwt_secret_key: str = _DEFAULT_DEV_SECRET
+    jwt_secret_key: SecretStr = SecretStr(_DEFAULT_DEV_SECRET)
     jwt_algorithm: str = "HS256"
     jwt_issuer: str = "autoflow-api"
     jwt_audience: str = "autoflow-clients"
@@ -71,12 +71,10 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_production_settings(self) -> "Settings":
-        """Enforce production secret strength and multi-worker rate limit safety."""
+        """Validate the signing secret, rate limiter and production database."""
         if self.app_env in {"staging", "production"}:
-            if (
-                self.jwt_secret_key == _DEFAULT_DEV_SECRET
-                or len(self.jwt_secret_key) < 32
-            ):
+            secret = self.jwt_secret_key.get_secret_value()
+            if secret == _DEFAULT_DEV_SECRET or len(secret) < 32:
                 raise ValueError(
                     "JWT_SECRET_KEY must be set to a strong secret (>=32 chars) "
                     "in staging/production."
@@ -87,6 +85,10 @@ class Settings(BaseSettings):
                 )
         if self.rate_limit_backend == "redis" and not self.redis_url.strip():
             raise ValueError("REDIS_URL must be configured when using Redis backend.")
+        if self.app_env == "production" and not self.database_url.startswith(
+            ("postgresql://", "postgresql+")
+        ):
+            raise ValueError("Production requires PostgreSQL")
         return self
 
 

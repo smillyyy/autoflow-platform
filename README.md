@@ -39,6 +39,7 @@ These are reference identities, not proof that their legacy pipelines are alread
 | Document | Purpose |
 |---|---|
 | [Project Overview](docs/project/PROJECT_OVERVIEW.md) | Product vision and principles |
+| [Implementation Status](docs/project/IMPLEMENTATION_STATUS.md) | Evidence-based implemented/pending feature register |
 | [Product Requirements](docs/project/PRODUCT_REQUIREMENTS.md) | Functional and non-functional requirements |
 | [Development Roadmap](docs/project/ROADMAP.md) | Phases, dependencies and acceptance gates |
 | [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md) | Platform components and technical boundaries |
@@ -66,9 +67,9 @@ Technology choices and planned integrations must be validated before being treat
 
 ## Development status
 
-The repository contains an initial backend and documentation foundation. Phase 1 implementation and local test results have been reported during development, but live PostgreSQL migration, real Redis/RQ integration and email delivery remain verification or implementation gates. The current GitHub tree is the authoritative shared state; local-only work is not assumed to be committed.
+The backend includes environment configuration, SQLAlchemy sessions, Alembic migrations, authentication, workspace isolation, brands, channels, and versioned channel profiles. The API exposes process liveness at `/healthz` and database readiness at `/readyz`.
 
-Next priority: reconcile and close backend foundation gates, then build workspace/brand/channel domain and persistent orchestration. AI Agent, Project Ops and Supervisor contracts must be designed into those foundations rather than bolted on later.
+Live PostgreSQL migration and Redis rate limiter checks remain pending, along with Redis-backed jobs and email delivery. See the [implementation status](docs/project/IMPLEMENTATION_STATUS.md) for details.
 
 ## Development and security
 

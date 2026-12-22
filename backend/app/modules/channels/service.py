@@ -12,7 +12,6 @@ from app.modules.channels.models import (
     ProjectStatus,
 )
 from app.modules.channels.profile_schema import (
-    PLATFORM_SAFE_DEFAULTS,
     resolve_channel_profile_layers,
     validate_profile_override,
 )

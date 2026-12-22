@@ -15,7 +15,7 @@ cd backend
 
 - `RATE_LIMIT_BACKEND=memory` (default): single-process sliding-window limiter for local development and unit tests.
 - `RATE_LIMIT_BACKEND=redis` (**required** in `staging` and `production`): distributed atomic Lua sliding-window limiter backed by `REDIS_URL` (`redis` package is declared in `requirements.txt`).
-- `TRUSTED_PROXY_CIDRS`: comma-separated CIDR list of trusted reverse proxies whose `X-Forwarded-For` header is evaluated right-to-left; untrusted peers cannot spoof client IPs.
+- Set `TRUSTED_PROXY_CIDRS` to a JSON array in the environment, for example `["10.0.0.0/8","172.16.0.0/12"]`. Only trusted proxies can supply `X-Forwarded-For`, which is evaluated right-to-left.
 
 ## Email Dispatch Status (Pending)
 
