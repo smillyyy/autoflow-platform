@@ -116,6 +116,12 @@ Individual ADR files provide detailed records of specific decisions.
 - No contribution to this specific milestone is recorded here
   unless separately supplied and verified.
 
+### 2026-12-18 — Phase 1 Hardening & Stage B Domain Foundation
+
+- Reconciled local Phase 1 backend work with remote `origin/main` channel-profile architecture (`ADR-0002`).
+- Completed Phase 1 security hardening (atomic refresh rotation + family revocation, atomic verification/reset tokens, Redis sliding-window rate limiter + trusted proxy IP resolution, honest pending email-dispatch status).
+- Implemented Stage B backend domain: Workspaces, Memberships, Invitations, Audit Logs, Brands, Channels, Versioned Channel Production Profiles (`platform -> workspace -> brand -> channel -> project`), and Project profile snapshot pinning with Alembic migration `0002` and cross-tenant isolation tests.
+
 ## 7. Review and Approval Policy
 
 Every meaningful contribution should be reviewed for:

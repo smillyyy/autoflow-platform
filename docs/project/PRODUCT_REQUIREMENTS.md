@@ -205,6 +205,33 @@ The platform should allow authorized users to:
 
 Automated production must not silently bypass configured approval rules.
 
+### 5.4 Autonomous Scheduling and Triggers (Zero-Touch Pipelines)
+
+The platform should support automated, hands-free pipeline execution when
+explicitly configured by authorized workspace users:
+
+- Cron and recurring interval schedules (with timezone support).
+- Event and webhook triggers (e.g., new brief, external feed, or API trigger).
+- Configurable automation modes:
+  - Supervised (pauses at human review checkpoints).
+  - Autonomous / Zero-Touch (runs end-to-end including export/publish when
+    explicitly enabled and within quota/policy guardrails).
+- Missed-run policies, overlap prevention, and automatic pause on repeated
+  failures or exhausted quotas.
+
+### 5.5 Notifications and Progress Reporting
+
+The platform should keep users informed without requiring them to watch
+the dashboard continuously:
+
+- Email notifications (SMTP or transactional email providers) for job
+  started, stage milestones, awaiting human review, completed, failed,
+  and quota warnings.
+- Real-time in-app status updates and optional webhook/chat alerts
+  (Slack, Discord, Telegram, custom webhooks).
+- Per-workspace and per-user notification preferences and digest options.
+- Actionable failure summaries and direct links to review or retry jobs.
+
 ## 6. Modular Production System
 
 The platform should support reusable and replaceable production modules.
@@ -269,6 +296,18 @@ Provider integrations should support:
 
 Provider credentials must never be exposed to unauthorized users.
 
+### 6.5 In-GUI AI Copilot and Assistant
+
+The web and desktop interfaces should include an embedded AI assistant to
+help operators configure and troubleshoot workflows directly in context:
+
+- Explain pipeline stages, failure logs, and provider errors in plain language.
+- Draft or suggest pipeline configurations, prompts, and schedule rules.
+- Assist with troubleshooting worker/environment issues.
+- Execute permitted actions (e.g., retry job, draft brief) strictly through
+  backend-authorized endpoints with user confirmation for paid or
+  destructive operations.
+
 ## 7. Execution Environments and Hardware Awareness
 
 ### 7.1 Execution Options
@@ -322,6 +361,17 @@ Requirements:
 - Handle insufficient memory, storage or compute capacity safely.
 - Make cloud execution costs and permissions explicit.
 - Avoid silently switching to paid execution.
+
+### 7.5 Secure Remote Access and Private Networking
+
+For users running local workers, self-hosted instances, or desktop nodes:
+
+- Support private mesh networking (e.g., Tailscale or WireGuard) so
+  users can securely monitor and trigger local/remote nodes from anywhere
+  without exposing unauthenticated ports to the public internet.
+- Enforce backend authentication and workspace authorization regardless
+  of whether a request arrives over a local network, private mesh, or public HTTPS.
+- Keep remote-access setup optional and explicitly user-controlled.
 
 ## 8. Commercial Platform
 

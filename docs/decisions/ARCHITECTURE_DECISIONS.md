@@ -47,6 +47,10 @@ decisions before their implementation becomes binding.
 | Media storage and retention | Open | Local/cloud storage, lifecycle, deletion and recovery. |
 | Subscription and billing | Open | Plans, metering, quotas, payment integration. |
 | Observability and audit logging | Open | Metrics, traces, logs and security events. |
+| Scheduling and autonomous triggers | Open | Cron/interval engine, overlap prevention, zero-touch guardrails. |
+| Email and notification delivery | Open | SMTP vs API providers, templates, digests, webhook alerts. |
+| Remote access and private networking | Open | Tailscale/mesh integration for remote workers and self-hosted GUIs. |
+| In-GUI AI assistant boundaries | Open | Context scoping, RBAC enforcement, action confirmation rules. |
 | Deployment and scaling | Open | Environments, hosting, worker scaling and operations. |
 
 ## 5. Decision Governance

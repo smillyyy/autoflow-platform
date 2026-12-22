@@ -67,9 +67,9 @@ Technology choices and planned integrations must be validated before being treat
 
 ## Development status
 
-The GitHub repository now contains the first backend foundation modules: environment configuration, SQLAlchemy engine/session setup, password/token security primitives, and liveness/readiness probes. Authentication endpoints, identity persistence, Alembic migrations, workspace isolation, Redis-backed jobs, and email delivery are not yet implemented in the shared GitHub tree. A local test report from another development environment is not treated as GitHub verification.
+The backend includes environment configuration, SQLAlchemy sessions, Alembic migrations, authentication, workspace isolation, brands, channels, and versioned channel profiles. The API exposes process liveness at `/healthz` and database readiness at `/readyz`.
 
-Current implementation branch: `feat/phase-1-backend-foundation`. Next: verify this branch in CI, complete identity/authentication and migration foundations, then build workspace/brand/channel domain. AI Agent, Project Ops and Supervisor contracts must be designed into those foundations rather than bolted on later.
+Live PostgreSQL migration and Redis rate limiter checks remain pending, along with Redis-backed jobs and email delivery. See the [implementation status](docs/project/IMPLEMENTATION_STATUS.md) for details.
 
 ## Development and security
 

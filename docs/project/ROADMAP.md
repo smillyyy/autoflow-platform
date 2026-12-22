@@ -87,7 +87,7 @@ Completion criteria:
 
 ### Phase 2 — Workspace and Multi-Tenant Core
 
-**Status:** Planned
+**Status:** In Progress (Core workspaces, memberships, invitations, audit logs, brands, channels, versioned channel profiles, and pinned project snapshots implemented & SQLite-tested; live PostgreSQL verification pending)
 
 Objectives:
 - Support independent customer workspaces.
@@ -134,17 +134,19 @@ Completion criteria:
 - Generated artifacts are traceable to their production jobs.
 - Workflow tests cover successful and failed executions.
 
-### Phase 4 — Background Workers and Job Orchestration
+### Phase 4 — Background Workers, Scheduling, and Notifications
 
 **Status:** Planned
 
 Objectives:
 - Move heavy production work outside ordinary API requests.
-- Provide reliable job execution and recovery.
+- Provide reliable job execution, autonomous scheduled triggers, and progress notifications.
 
 Deliverables:
 - Job queue integration.
 - Worker registration and lifecycle.
+- Cron, interval, and webhook trigger engine (including zero-touch mode).
+- Email (SMTP/API) and webhook progress/failure/completion notifications.
 - Job states and progress reporting.
 - Retry and timeout policies.
 - Idempotency and duplicate prevention.
@@ -176,6 +178,7 @@ Deliverables:
 - Automatic fallback and graceful degradation.
 - Local execution agent foundations.
 - Cloud execution adapters.
+- Secure remote-worker access options (e.g., Tailscale / private mesh support).
 - Explicit user permissions and cost controls.
 
 Completion criteria:
@@ -225,6 +228,7 @@ Deliverables:
 - Production job monitoring.
 - Hardware profile and execution settings.
 - Usage and subscription interfaces.
+- Embedded In-GUI AI Copilot / Assistant for workflow help and job diagnostics.
 - Desktop application foundation.
 - Secure communication between desktop and backend.
 - Desktop update and recovery strategy.
@@ -325,16 +329,13 @@ A partially implemented phase must remain In Progress.
 
 ## 7. Current Progress
 
-At the time of this roadmap:
+At the time of this roadmap (verified in repository):
 
-- The initial Git repository is established.
-- The default branch contains a minimal FastAPI application and baseline tests.
-- The feature branch adds environment configuration, SQLAlchemy engine/session setup, password hashing, opaque-token helpers, JWT access-token primitives, and liveness/readiness probes.
-- Identity models and authentication endpoints are not yet present in the shared GitHub tree.
-- Project requirements documentation has been drafted.
-- System architecture documentation has been drafted.
-- Architecture decision governance is being established.
-- Most product capabilities remain proposed or unimplemented.
+- The initial Git repository, CI workflow, and documentation foundations are established.
+- The API exposes process liveness at `/healthz` and database readiness at `/readyz`.
+- **Stage A (Backend Foundation & Auth Hardening):** Core config, SQLAlchemy 2 + Alembic migrations, Argon2id + short-lived JWT + atomic refresh-token rotation/reuse revocation, atomic email verification/password reset tokens (email dispatch pending), and `RateLimiter` (`memory` + `redis` Lua backend + trusted proxy parsing) are implemented and tested on SQLite. Live PostgreSQL and live Redis server runs remain pending.
+- **Stage B (Workspaces, Brands, Channels & Channel Profiles):** Workspaces, memberships, invitations, audit logs, brands, isolated channels, versioned Channel Production Profiles (`ADR-0002` deterministic inheritance), and project profile pinning are implemented and tested on SQLite. Channel-scoped assets, design packs, prompt packs, and pipeline templates remain pending.
+- Remaining production stages (Stages C–I) remain planned/unimplemented.
 
 This section must be updated using verified repository evidence.
 
@@ -359,8 +360,7 @@ the listed capabilities have already been implemented.
 This track refines the generic phases; no capability is complete until verified in code and tests.
 
 ### Stage A — Close and Verify Backend Foundation
-- Keep Phase 1 In Progress until identity models, authentication flows, migrations and authorization tests are present in the shared repository.
-- Reconcile any local Phase 1 work with the GitHub feature branch before merging.
+- Keep Phase 1 In Progress until the remaining verification steps pass.
 - Reconcile local Phase 1 work with GitHub main.
 - Review authentication, token rotation/reuse detection, rate limits and security.
 - Verify SQLite tests, then perform an actual PostgreSQL migration test.
